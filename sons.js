@@ -5,6 +5,6 @@
 // Les noms de fichiers doivent être exacts, majuscules comprises.
 
 const SONS = [
-  { titre: "BROKE", date: "2026-19-11", fichier: "BROKE.mp3", covers: "BROKE.png" },
+  { titre: "BROKE", date: "2026-11-19", fichier: "BROKE.mp3", cover: "BROKE.png" },
   { titre: "COCO GOYAVE", date: "2026-11-04", fichier: "COCO GOYAVE.mp3", covers: "COCO GOYAVE.jpg" },
 ];
