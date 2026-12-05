@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08080a">
+<title>el trio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  :root { color-scheme:dark; --texte:#f5f5f7; --gris:#a1a1a8; --verre:rgba(255,255,255,.07); --bord:rgba(255,255,255,.13); --doux:cubic-bezier(.2,.8,.2,1); }
+  [hidden] { display:none !important; }
+  body { min-height:100vh; background:#08080a; color:var(--texte); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  body.ouvert { overflow:hidden; }
+
+  /* halos de couleur en fond */
+  .halos { position:fixed; inset:0; z-index:-1; overflow:hidden; }
+  .halos i { position:absolute; width:60vmax; height:60vmax; border-radius:50%; opacity:.3; animation:flotte 22s ease-in-out infinite alternate; }
+  .halos i:nth-child(1) { background:radial-gradient(circle,#6d5dfc,transparent 65%); top:-30vmax; left:-20vmax; }
+  .halos i:nth-child(2) { background:radial-gradient(circle,#0a84ff,transparent 65%); bottom:-35vmax; right:-20vmax; animation-delay:-8s; }
+  @keyframes flotte { to { transform:translate(8vmax,6vmax) scale(1.15); } }
+
+  .verre { background:var(--verre); border:1px solid var(--bord); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 20px 50px rgba(0,0,0,.4); }
+
+  main { max-width:1120px; margin:0 auto; padding:0 clamp(16px,4vw,40px) 140px; transition:transform .5s var(--doux); }
+  body.ouvert main { transform:scale(.96); }
+  header { text-align:center; padding:clamp(48px,9vw,100px) 0 clamp(36px,5vw,60px); animation:monte .8s var(--doux) both; }
+  #photo { width:128px; height:128px; border-radius:50%; object-fit:cover; margin-bottom:20px; border:1px solid var(--bord); }
+  h1 { font-family:"Cormorant Garamond",Didot,Georgia,serif; font-style:italic; font-size:clamp(64px,11vw,116px); font-weight:500; letter-spacing:-.01em; line-height:1; }
+  header p { color:var(--gris); margin-top:12px; font-size:clamp(15px,2vw,18px); }
+
+  .grille { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  @media (min-width:640px) { .grille { grid-template-columns:repeat(auto-fit,minmax(220px,260px)); justify-content:center; gap:22px; } }
+  .son { min-width:0; padding:10px; border-radius:22px; animation:monte .7s var(--doux) both; transition:transform .35s var(--doux), background .35s; }
+  @media (hover:hover) { .son:hover { transform:translateY(-6px); background:rgba(255,255,255,.12); } .son:hover .rond { opacity:1; transform:none; } .rond { opacity:0; transform:translateY(8px); } }
+  @keyframes monte { from { opacity:0; transform:translateY(24px); } }
+
+  button, a { font:inherit; color:inherit; cursor:pointer; }
+  :where(button) { border:0; background:none; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #6ab7ff; outline-offset:3px; }
+  svg { width:20px; height:20px; fill:currentColor; display:block; }
+
+  .cover { position:relative; display:block; width:100%; aspect-ratio:1; border-radius:14px; overflow:hidden; background:linear-gradient(145deg,#55556a,#1c1c24); }
+  .cover img, #pochette img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .rond { position:absolute; right:8px; bottom:8px; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:rgba(20,20,24,.5); border:1px solid var(--bord); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); transition:.3s var(--doux); }
+  .bas { display:flex; align-items:center; gap:8px; padding:10px 2px 2px; }
+  .textes { flex:1; min-width:0; }
+  h2 { font-size:15px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .date { font-size:12px; color:var(--gris); margin-top:3px; }
+  .dl { flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--verre); border:1px solid var(--bord); transition:transform .2s, background .2s, color .2s; }
+  .dl:hover { background:#fff; color:#000; transform:scale(1.08); }
+  .dl:active { transform:scale(.92); }
+
+  /* lecteur plein écran */
+  #voile { position:fixed; inset:0; z-index:10; display:flex; padding:20px; overflow-y:auto; background:rgba(5,5,8,.5); backdrop-filter:blur(34px); -webkit-backdrop-filter:blur(34px); opacity:0; visibility:hidden; transition:opacity .4s, visibility .4s; }
+  #voile.actif { opacity:1; visibility:visible; }
+  #fiche { position:relative; margin:auto; width:min(400px,100%); padding:56px 24px 24px; border-radius:34px; text-align:center; transform:translateY(40px) scale(.92); transition:transform .55s var(--doux); }
+  #voile.actif #fiche { transform:none; }
+  #fermer { position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--verre); }
+  #pochette { position:relative; width:min(100%,42vh); min-width:160px; aspect-ratio:1; margin:0 auto; border-radius:20px; overflow:hidden; background:linear-gradient(145deg,#55556a,#1c1c24); box-shadow:0 24px 60px rgba(0,0,0,.55); transform:scale(.9); transition:transform .5s var(--doux); }
+  #voile.joue #pochette { transform:scale(1); }
+  #titre { font-size:22px; margin-top:22px; display:block; }
+  #barre { width:100%; margin-top:20px; height:20px; appearance:none; -webkit-appearance:none; background:transparent; cursor:pointer; --p:0%; }
+  #barre::-webkit-slider-runnable-track { height:5px; border-radius:9px; background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.18) var(--p)); }
+  #barre::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:#fff; margin-top:-4px; }
+  #barre::-moz-range-track { height:5px; border-radius:9px; background:rgba(255,255,255,.18); }
+  #barre::-moz-range-progress { height:5px; border-radius:9px; background:#fff; }
+  #barre::-moz-range-thumb { width:13px; height:13px; border:0; border-radius:50%; background:#fff; }
+  .temps { display:flex; justify-content:space-between; font-size:12px; color:var(--gris); font-variant-numeric:tabular-nums; }
+  .commandes { display:flex; justify-content:center; align-items:center; gap:22px; margin-top:14px; }
+  .commandes button { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; transition:transform .2s; }
+  .commandes button:active { transform:scale(.88); }
+  .commandes svg { width:28px; height:28px; }
+  .commandes #play { width:68px; height:68px; background:#fff; color:#000; }
+  #fiche .dl { margin:18px auto 0; width:46px; height:46px; }
+  #erreur { color:#ff9f9a; font-size:13px; margin-top:8px; }
+
+  /* mini lecteur quand la fiche est fermée */
+  #mini { position:fixed; z-index:5; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:460px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:99px; animation:monte .5s var(--doux); }
+  #miniOuvrir { flex:1; min-width:0; text-align:left; padding-left:10px; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #miniPlay { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#fff; color:#000; }
+
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="halos"><i></i><i></i></div>
+
+<main id="page">
+  <header>
+    <img id="photo" src="photo.jpg" alt="Photo du groupe" onerror="this.remove()">
+    <h1>el trio</h1>
+    <p>Nos sons, à écouter et télécharger.</p>
+  </header>
+  <section class="grille" id="grille"></section>
+</main>
+
+<div id="mini" class="verre" hidden>
+  <button id="miniOuvrir"></button>
+  <button id="miniPlay" aria-label="Lecture ou pause"></button>
+</div>
+
+<div id="voile" role="dialog" aria-modal="true" aria-labelledby="titre">
+  <div id="fiche" class="verre">
+    <button id="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.600 5.6-1.4 1.4-5.600-5.600L6.400 19 5 17.600l5.600-5.600L5 6.400z"/></svg></button>
+    <div id="pochette"></div>
+    <h2 id="titre"></h2>
+    <input id="barre" type="range" min="0" max="1000" value="0" aria-label="Position dans le son">
+    <div class="temps"><span id="ecoule">0:00</span><span id="duree">0:00</span></div>
+    <div class="commandes">
+      <button id="prec" aria-label="Son précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" aria-label="Lecture ou pause"></button>
+      <button id="suiv" aria-label="Son suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+    </div>
+    <p id="erreur" hidden>Impossible de lire ce son (vérifie le nom du fichier).</p>
+    <a id="dlFiche" class="dl" aria-label="Télécharger le MP3"></a>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script src="sons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const audio = $('audio'), voile = $('voile'), barre = $('barre');
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const DL = '<svg viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.3-3.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>';
+let actuel = -1, retour = null;
+const boutons = [];
+
+function image(son) {
+  const img = document.createElement('img');
+  img.src = 'covers/' + encodeURIComponent(son.cover);
+  img.alt = '';
+  img.onerror = () => img.remove();
+  return img;
+}
+
+function lienDl(a, son) {
+  a.href = 'sons/' + encodeURIComponent(son.fichier);
+  a.download = son.fichier;
+  a.innerHTML = DL;
+}
+
+function temps(s) {
+  if (!isFinite(s)) return '0:00';
+  return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+}
+
+function charger(i) {
+  actuel = (i + SONS.length) % SONS.length;
+  const son = SONS[actuel];
+  audio.src = 'sons/' + encodeURIComponent(son.fichier);
+  $('pochette').replaceChildren(image(son));
+  $('titre').textContent = $('miniOuvrir').textContent = son.titre;
+  lienDl($('dlFiche'), son);
+  $('erreur').hidden = true;
+  progression();
+  audio.play().catch(() => {});
+}
+
+function bascule() { audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+
+function ouvrir() {
+  retour = document.activeElement;
+  voile.classList.add('actif');
+  document.body.classList.add('ouvert');
+  $('page').inert = $('mini').inert = true;
+  $('mini').hidden = true;
+  setTimeout(() => $('fermer').focus(), 50);
+}
+
+function fermer() {
+  voile.classList.remove('actif');
+  document.body.classList.remove('ouvert');
+  $('page').inert = $('mini').inert = false;
+  $('mini').hidden = actuel < 0;
+  if (retour) retour.focus();
+}
+
+function etat() {
+  const joue = !audio.paused;
+  voile.classList.toggle('joue', joue);
+  $('play').innerHTML = $('miniPlay').innerHTML = joue ? PAUSE : PLAY;
+  boutons.forEach((b, i) => b.innerHTML = (i === actuel && joue) ? PAUSE : PLAY);
+}
+
+function progression() {
+  const p = audio.duration ? audio.currentTime / audio.duration : 0;
+  barre.value = p * 1000;
+  barre.style.setProperty('--p', p * 100 + '%');
+  $('ecoule').textContent = temps(audio.currentTime);
+  $('duree').textContent = temps(audio.duration);
+}
+
+SONS.forEach((son, i) => {
+  const carte = document.createElement('article');
+  carte.className = 'son verre';
+  carte.style.animationDelay = Math.min(i * 80, 600) + 'ms';
+  // une fois apparue, on retire l'animation pour que le survol fonctionne
+  carte.addEventListener('animationend', () => carte.style.animation = 'none');
+
+  const cover = document.createElement('button');
+  cover.className = 'cover';
+  cover.setAttribute('aria-label', 'Écouter ' + son.titre);
+  const rond = document.createElement('span');
+  rond.className = 'rond';
+  boutons.push(rond);
+  cover.append(image(son), rond);
+  cover.onclick = () => {
+    if (i !== actuel) charger(i);
+    else if (audio.paused) bascule();
+    ouvrir();
+  };
+
+  const bas = document.createElement('div');
+  bas.className = 'bas';
+  const textes = document.createElement('div');
+  textes.className = 'textes';
+  const titre = document.createElement('h2');
+  titre.textContent = son.titre;
+  const date = document.createElement('p');
+  date.className = 'date';
+  date.textContent = new Date(son.date).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+  textes.append(titre, date);
+  const dl = document.createElement('a');
+  dl.className = 'dl';
+  dl.setAttribute('aria-label', 'Télécharger ' + son.titre);
+  lienDl(dl, son);
+  bas.append(textes, dl);
+
+  carte.append(cover, bas);
+  $('grille').append(carte);
+});
+
+$('play').onclick = $('miniPlay').onclick = bascule;
+$('prec').onclick = () => charger(actuel - 1);
+$('suiv').onclick = () => charger(actuel + 1);
+$('fermer').onclick = fermer;
+$('miniOuvrir').onclick = ouvrir;
+voile.onclick = e => { if (e.target === voile) fermer(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && voile.classList.contains('actif')) fermer(); });
+barre.oninput = () => { if (audio.duration) { audio.currentTime = barre.value / 1000 * audio.duration; progression(); } };
+audio.onplay = audio.onpause = etat;
+audio.ontimeupdate = audio.onloadedmetadata = progression;
+audio.onended = () => { if (actuel < SONS.length - 1) charger(actuel + 1); else etat(); };
+audio.onerror = () => { $('erreur').hidden = false; etat(); };
+etat();
+</script>
+</body>
+</html>
